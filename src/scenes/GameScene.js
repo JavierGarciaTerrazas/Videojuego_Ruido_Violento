@@ -2,7 +2,7 @@ import Phaser from "phaser";
 
 export default class GameScene extends Phaser.Scene {
     constructor() { // constructor de la escena, se llama al constructor de la clase padre con super()
-        super("game-scene"); // nombre de la escena, se puede usar para cambiar entre escenas
+        super("GameScene"); // nombre de la escena, se puede usar para cambiar entre escenas
     }
 
     preload() { // cargar los recursos del juego, como imágenes, sonidos, etc. Se llama antes de crear la escena
@@ -10,6 +10,8 @@ export default class GameScene extends Phaser.Scene {
         this.load.image('piso', 'assets/platform.png'); 
         this.load.image('estrella', 'assets/star.png'); 
         this.load.image('bomba', 'assets/bomb.png');
+
+        
 
         this.load.spritesheet('personaje', 'assets/dude.png', {
              frameWidth: 32, 
@@ -20,6 +22,16 @@ export default class GameScene extends Phaser.Scene {
 
     create() {
         this.add.image(400, 300, 'cielo'); // agregar la imagen cargada con la clave 'cielo' en la posición (400, 300)
+
+        // inicializar puntaje
+
+        this.score = 0;   // variable para almacenar el puntaje del jugador, se puede usar para mostrar el puntaje en la pantalla o para determinar cuándo el jugador gana o pierde
+
+        this.scoreText = this.add.text( 16, 16, 'Score: 0', {
+             fontSize: '32px', 
+             fill: '#000' 
+            }); // agregar un texto a la escena para mostrar el puntaje, se posiciona en (16, 16) y se le da un estilo con fontSize y fill
+
 
         
         const plataformas = this.physics.add.staticGroup(); // crear un grupo de objetos estáticos para las plataformas, no se moverán ni serán afectados por la gravedad
@@ -91,6 +103,15 @@ export default class GameScene extends Phaser.Scene {
             repeat: -1
         });
 
+        this.anims.create({
+            key: 'turn',
+            frames: [{
+                key: 'personaje',
+                frame: 4
+            }],
+            frameRate: 20
+        })
+
     };
 
     collectStar = (player, star) => { // función que se llama cuando el jugador toca una estrella
@@ -98,12 +119,13 @@ export default class GameScene extends Phaser.Scene {
         
         this.score += 10;
 
-        // this.scoreText.setText('Score: ' + this.score); // actualizar el texto del puntaje con el nuevo valor
+        this.scoreText.setText('Score: ' + this.score); // actualizar el texto del puntaje con el nuevo valor
     
         if(this.estrellas.countActive(true) === 0) { // si no quedan estrellas activas (todas han sido recolectadas)
-            this.estrellas.children.iterate((child) => { // iterar sobre los hijos del grupo de estrellas
-                child.enableBody(true, true); // habilitar el cuerpo físico de cada estrella
-            });
+            
+            this.estrellas.getChildren().forEach((child)=> {
+                child.enableBody(true, child.x, 0, true, true); //rehabilitar cada estrella, colocándola en su posición original (x) y en la parte superior del mundo (y=0)
+            })
 
             const x = ( player.x < 400)
                 ? Phaser.Math.Between(400, 800) // si el jugador está a la izquierda del centro, generar una bomba en la mitad derecha del mundo
@@ -113,16 +135,23 @@ export default class GameScene extends Phaser.Scene {
                 bomba.setBounce(1); // hacer que la bomba rebote completamente al caer
                 bomba.setCollideWorldBounds(true)
                 bomba.setVelocity(
-                    Phaser.Math.Between(-200, 200)
+                    Phaser.Math.Between(-300, 300)
                     , 20); // darle una velocidad aleatoria a la bomba en x y una velocidad fija en y
             }
     };
 
     hitBomb = (player, bomb) => { // función que se llama cuando el jugador toca una bomba
         player.setTint(0xff0000); // cambiar el color del jugador a rojo para indicar que ha sido golpeado
-        player.anims.stop(); // detener la animación del jugador
-        this.physics.pause(); // pausar la física del juego para detener el movimiento de todos los objetos
-        // this.gameOver = true; // establecer una variable para indicar que el juego ha terminado, se puede usar para mostrar un mensaje de "Game Over" o reiniciar el juego
+        this.physics.pause(); // pausar la física del jugador para detener su movimiento
+        player.anims.play('turn'); // reproducir la animación 'turn' del jugador, que muestra al jugador de pie sin moverse
+        this.gameOver = true; // establecer una variable para indicar que el juego ha terminado, se puede usar para mostrar un mensaje de "Game Over" o para reiniciar el juego
+
+        this.gameOverText = this.add.text(400, 300, 'Juego Terminado', { // agregar un texto a la escena para mostrar el mensaje de "Game Over", se posiciona en el centro de la pantalla
+
+            fontSize: '64px',
+            fill: '#af1a00'
+        }).setOrigin(0.5) // establecer el origen del texto en el centro para que se posicione correctamente en el centro de la pantalla
+        .setDepth(10) // establecer la profundidad del texto para que se muestre por encima de otros objetos en la escena
     }
 
 
@@ -147,7 +176,13 @@ export default class GameScene extends Phaser.Scene {
             this.player.setVelocityY(-500); // hacer que el jugador salte
         }
 
+        // lógica para reiniciar el juego después de un Game Over
 
+        if (this.gameOver && this.cursors.space.isDown) { // si el juego ha terminado y se presiona la tecla de espacio{}
+            this.gameOver = false; // reiniciar la variable de Game Over para permitir reiniciar el juego nuevamente
+            // this.scene.restart(); // reiniciar la escena
+            this.scene.start('MenuScene'); // volver a la escena del menú para reiniciar el juego
+        }
 
     }
 

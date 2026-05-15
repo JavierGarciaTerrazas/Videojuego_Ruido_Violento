@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import GameScene from "./scenes/GameScene.js";
+import MenuScene from "./scenes/MenuScene.js";
 
 const config = {
   type: Phaser.AUTO, // phaser decide que renderizador usar (canvas o webgl)
@@ -15,7 +16,7 @@ const config = {
       debug: false
     },
   },
-  scene: [ GameScene ] // escenas del juego, se pueden tener varias
+  scene: [ MenuScene, GameScene ] // escenas del juego, se pueden tener varias
 }
 
 new Phaser.Game(config); // crear una nueva instancia del juego con la configuración dada
