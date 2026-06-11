@@ -38,12 +38,33 @@ export default class Gameintro extends Phaser.Scene {
         const instructionText = this.add.text(
             600,
             600,
-            'presiona espacio para comenzar',
+            'Presiona espacio para comenzar',
             {
                 fontSize: '24px',
                 fill: '#f5ca0a'
             }
         ).setOrigin(0.5);
+
+         const instructionText1 = this.add.text(
+            600,
+            630,
+            'Tecla A para atacar.',
+            {
+                fontSize: '24px',
+                fill: '#f5ca0a',
+            }
+        ).setOrigin(0.5);
+        
+        const instructionText2 = this.add.text(
+            600,
+            660,
+            'Teclas de flecha para correr y saltar.',
+            {
+                fontSize: '24px',
+                fill: '#f5ca0a',
+            }
+        ).setOrigin(0.5); 
+        
 
         this.tweens.add({
             targets: titleText, // objetivo de la animación, en este caso el texto del título
